@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1 style="color: #00ff88; margin-bottom: 2rem;">Browse Learning Rooms</h1>
+    
+    <div style="background: rgba(26, 26, 26, 0.8); padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem;">
+        <form method="GET" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem;">Category:</label>
+                <select name="category" style="padding: 0.5rem; background: #1a1a1a; color: white; border: 1px solid #333; border-radius: 5px;">
+                    <option value="all">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label style="display: block; margin-bottom: 0.5rem;">Difficulty:</label>
+                <select name="difficulty" style="padding: 0.5rem; background: #1a1a1a; color: white; border: 1px solid #333; border-radius: 5px;">
+                    <option value="all">All Levels</option>
+                    {% for diff in difficulties %}
+                    <option value="{{ diff }}" {% if diff == selected_difficulty %}selected{% endif %}>{{ diff }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="align-self: flex-end;">
+                <button type="submit" class="btn">Filter</button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="stats-grid">
+        {% for room in rooms %}
+        <div class="room-card">
+            <h3 class="room-title">{{ room.title }}</h3>
+            <div class="room-meta">
+                <span class="badge badge-{{ room.difficulty|lower }}">{{ room.difficulty }}</span>
+                <span>{{ room.category }}</span>
+                <span>{{ room.points }} pts</span>
+            </div>
+            <p style="color: #cccccc; margin-bottom: 1rem;">{{ room.description }}</p>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('room', room_id=room.id) }}" class="btn">Enter Room</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn">Login to Access</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1 style="color: #00ff88; margin-bottom: 1rem;">Profile: {{ user.username }}</h1>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ user.level }}</div>
+            <div class="stat-label">Level</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ user.score }}</div>
+            <div class="stat-label">Score</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ user.xp }}</div>
+            <div class="stat-label">XP</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ completed_rooms|length }}</div>
+            <div class="stat-label">Rooms Completed</div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 3rem;">
+        <h2 style="color: #00ff88; margin-bottom: 1.5rem;">Completed Rooms</h2>
+        
+        {% if completed_rooms %}
+        <div class="stats-grid">
+            {% for room in completed_rooms %}
+            <div class="room-card">
+                <h3 class="room-title">{{ room.title }}</h3>
+                <div class="room-meta">
+                    <span class="badge badge-{{ room.difficulty|lower }}">{{ room.difficulty }}</span>
+                    <span>{{ room.points }} pts</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="color: #cccccc;">No rooms completed yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

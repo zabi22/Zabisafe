@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1 style="color: #00ff88; margin-bottom: 2rem;">Your Dashboard</h1>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ current_user.level }}</div>
+            <div class="stat-label">Current Level</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ current_user.score }}</div>
+            <div class="stat-label">Total Score</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ current_user.xp }}</div>
+            <div class="stat-label">Experience Points</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ completed_rooms }}</div>
+            <div class="stat-label">Rooms Completed</div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 3rem;">
+        <h2 style="color: #00ff88; margin-bottom: 1.5rem;">Continue Learning</h2>
+        
+        <div class="stats-grid">
+            {% for room in recent_rooms %}
+            <div class="room-card">
+                <h3 class="room-title">{{ room.title }}</h3>
+                <div class="room-meta">
+                    <span class="badge badge-{{ room.difficulty|lower }}">{{ room.difficulty }}</span>
+                    <span>{{ room.points }} pts</span>
+                </div>
+                <a href="{{ url_for('room', room_id=room.id) }}" class="btn">Continue</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

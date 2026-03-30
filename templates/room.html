@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1 style="color: #00ff88;">{{ room.title }}</h1>
+        <div>
+            <span class="badge badge-{{ room.difficulty|lower }}">{{ room.difficulty }}</span>
+            <span style="margin-left: 1rem; color: #00ff88;">{{ room.points }} points</span>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+        <div>
+            <div style="background: rgba(26, 26, 26, 0.8); padding: 2rem; border-radius: 10px; margin-bottom: 2rem;">
+                {{ room.content|safe }}
+            </div>
+            
+            <div style="background: rgba(26, 26, 26, 0.8); padding: 2rem; border-radius: 10px;">
+                <h2 style="color: #00ff88; margin-bottom: 1.5rem;">Tasks</h2>
+                
+                {% for task in tasks %}
+                <div id="task-{{ task.id }}" style="background: rgba(0, 0, 0, 0.3); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 4px solid {% if loop.index <= progress.current_task + 1 %}#00ff88{% else %}#333333{% endif %};">
+                    <h3 style="color: {% if loop.index <= progress.current_task + 1 %}#00ff88{% else %}#666666{% endif %};">
+                        Task {{ task.id }}: {{ task.title }}
+                    </h3>
+                    
+                    {% if loop.index <= progress.current_task + 1 %}
+                        <p style="margin: 1rem 0; color: #cccccc;">{{ task.description }}</p>
+                        
+                        <form id="flag-form-{{ task.id }}" onsubmit="submitFlag(event, {{ task.id }})" style="margin-top: 1rem;">
+                            <input type="hidden" name="task_id" value="{{ task.id }}">
+                            <input type="text" name="flag" placeholder="Enter flag (format: ZabiSafe{...})" 
+                                   required style="width: 100%; padding: 0.8rem; background: #1a1a1a; color: white; border: 1px solid #333; border-radius: 5px; margin-bottom: 1rem;">
+                            
+                            <button type="submit" class="btn">Submit Flag</button>
+                        </form>
+                        
+                        <div id="result-{{ task.id }}" style="margin-top: 1rem;"></div>
+                    {% else %}
+                        <p style="color: #666666;"><em>Complete previous tasks to unlock this one</em></p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div>
+            <div style="background: rgba(26, 26, 26, 0.8); padding: 1.5rem; border-radius: 10px; position: sticky; top: 100px;">
+                <h3 style="color: #00ff88; margin-bottom: 1rem;">Room Information</h3>
+                
+                <div style="margin-bottom: 1rem;">
+                    <strong>Category:</strong><br>
+                    <span style="color: #cccccc;">{{ room.category }}</span>
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <strong>Difficulty:</strong><br>
+                    <span style="color: #cccccc;">{{ room.difficulty }}</span>
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <strong>Your Progress:</strong><br>
+                    <span style="color: #cccccc;">{{ progress.current_task }}/{{ tasks|length }} tasks completed</span>
+                    <div style="background: #333333; height: 10px; border-radius: 5px; margin-top: 0.5rem; overflow: hidden;">
+                        <div style="background: #00ff88; height: 100%; width: {{ (progress.current_task / tasks|length) * 100 }}%;"></div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <strong>Attempts:</strong><br>
+                    <span style="color: #cccccc;">{{ progress.attempts }}</span>
+                </div>
+                
+                {% if progress.completed %}
+                <div style="background: rgba(0, 255, 136, 0.2); padding: 1rem; border-radius: 5px; text-align: center;">
+                    <strong style="color: #00ff88;">✓ ROOM COMPLETED!</strong>
+                </div>
+                {% endif %}
+                
+                <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #333333;">
+                    <button onclick="showHint()" class="btn btn-secondary" style="width: 100%;">Need a Hint?</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function submitFlag(event, taskId) {
+    event.preventDefault();
+    
+    const form = document.getElementById(`flag-form-${taskId}`);
+    const formData = new FormData(form);
+    
+    try {
+        const response = await fetch(`/room/{{ room.id }}/submit_flag`, {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        const resultDiv = document.getElementById(`result-${taskId}`);
+        
+        if (result.success) {
+            resultDiv.innerHTML = `<div style="background: rgba(0, 255, 136, 0.2); padding: 1rem; border-radius: 5px; margin-top: 1rem; color: #00ff88;">${result.message}</div>`;
+            
+            if (result.completed) {
+                setTimeout(() => location.reload(), 2000);
+            } else {
+                setTimeout(() => location.reload(), 2000);
+            }
+        } else {
+            resultDiv.innerHTML = `<div style="background: rgba(255, 68, 68, 0.2); padding: 1rem; border-radius: 5px; margin-top: 1rem; color: #ff4444;">${result.message}</div>`;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+
+function showHint() {
+    alert('Check the room content carefully! The answer is usually mentioned in the learning material.');
+}
+</script>
+{% endblock %}
